@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlayStation 4 — Главное меню</title>
+<style>
+  :root {
+    --ps-blue-dark: #001233;
+    --ps-blue-mid: #003380;
+    --ps-blue-light: #0066e6;
+    --glass: rgba(12, 28, 66, 0.52);
+    --glass-hover: rgba(255, 255, 255, 0.18);
+    --border-active: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: "SST", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #fff;
+    background: radial-gradient(circle at 20% 15%, #0055cc 0%, #002766 45%, #000d26 100%);
+    position: relative;
+  }
+
+  /* Анимированные волны PS4 */
+  .waves {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .wave {
+    position: absolute;
+    width: 190%;
+    height: 190%;
+    top: -55%;
+    left: -45%;
+    border-radius: 43% 37% 45% 35%;
+    background: linear-gradient(120deg, rgba(0, 174, 255, 0.22), rgba(0, 60, 180, 0.04));
+    animation: waveRotate 22s linear infinite;
+  }
+  .wave.w2 {
+    top: -45%;
+    left: -50%;
+    border-radius: 36% 44% 38% 46%;
+    background: linear-gradient(240deg, rgba(120, 210, 255, 0.15), rgba(0, 40, 140, 0));
+    animation: waveRotate 31s linear infinite reverse;
+  }
+  .wave.w3 {
+    top: -35%;
+    left: -35%;
+    border-radius: 40%;
+    background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.07), transparent 70%);
+    animation: wavePulse 9s ease-in-out infinite alternate;
+  }
+  @keyframes waveRotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes wavePulse {
+    from { transform: scale(1) translateY(0); }
+    to { transform: scale(1.08) translateY(20px); }
+  }
+
+  /* Верхняя панель PS4 */
+  .topbar {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 56px 10px;
+  }
+
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .top-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    background: transparent;
+    border: 2px solid transparent;
+    transition: all 0.16s ease;
+    position: relative;
+    font-size: 20px;
+  }
+  .top-icon:hover, .top-icon.active {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.85);
+    transform: scale(1.08);
+    box-shadow: 0 0 16px rgba(255, 255, 255, 0.35);
+  }
+  .badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #009dff;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .profile-chip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 14px 5px 6px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .profile-chip:hover {
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0072ff, #00c6ff);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 15px;
+    box-shadow: 0 0 12px rgba(0, 174, 255, 0.6);
+  }
+  .plus-status {
+    color: #ffd000;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.4px;
+  }
+  .username {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .clock-box {
+    text-align: right;
+    line-height: 1.15;
+  }
+  .clock-time {
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+  }
+  .clock-date {
+    font-size: 11px;
+    opacity: 0.7;
+  }
+
+  /* Основная лента PS4 */
+  .stage {
+    position: relative;
+    z-index: 5;
+    margin-top: 38px;
+    height: 310px;
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .carousel {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding-left: 84px;
+    transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+
+  .tile-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-shrink: 0;
+  }
+
+  .tile {
+    width: 146px;
+    height: 146px;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.12);
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+    transition: width 0.24s cubic-bezier(0.2, 0.9, 0.25, 1),
+                height 0.24s cubic-bezier(0.2, 0.9, 0.25, 1),
+                border-color 0.2s ease,
+                box-shadow 0.24s ease,
+                transform 0.24s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 12px;
+  }
+
+  .tile-wrap.selected .tile {
+    width: 214px;
+    height: 214px;
+    border-color: #ffffff;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45),
+                0 0 28px rgba(0, 175, 255, 0.55),
+                0 18px 38px rgba(0, 0, 0, 0.6);
+    transform: translateY(-4px);
+  }
+
+  .tile-cover-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+  .tile-cover-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.15) 55%, rgba(0, 0, 0, 0.2) 100%);
+    z-index: 1;
+  }
+  .tile-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+    height: 100%;
+  }
+  .tile.has-cover .tile-content {
+    justify-content: flex-end;
+    padding-bottom: 4px;
+  }
+  .tile:not(.has-cover) .tile-content {
+    justify-content: center;
+  }
+
+  .tile-art {
+    font-size: 46px;
+    line-height: 1;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+    transition: transform 0.24s ease, font-size 0.24s ease;
+  }
+  .tile-wrap.selected .tile-art {
+    font-size: 64px;
+  }
+
+  .tile-short {
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0.95;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+  }
+
+  .tile-title-above {
+    height: 28px;
+    margin-bottom: 8px;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+  }
+  .tile-wrap.selected .tile-title-above {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Подменю под выбранной плиткой */
+  .subactions {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-6px);
+    transition: all 0.2s ease;
+  }
+  .tile-wrap.selected .subactions {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .sub-btn {
+    padding: 7px 18px;
+    border-radius: 3px;
+    background: rgba(10, 26, 62, 0.72);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .sub-btn:hover {
+    background: #fff;
+    color: #001845;
+    border-color: #fff;
+    font-weight: 600;
+  }
+  .sub-btn.primary {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: #fff;
+  }
+  .sub-btn.danger {
+    border-color: rgba(248, 113, 113, 0.7);
+    color: #fca5a5;
+  }
+  .sub-btn.danger:hover {
+    background: #ef4444;
+    color: #fff;
+    border-color: #ef4444;
+  }
+
+  /* Модальные окна / панели PS4 */
+  .drawer {
+    position: fixed;
+    top: 84px;
+    right: 56px;
+    width: 390px;
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+    z-index: 30;
+    background: rgba(8, 22, 54, 0.92);
+    backdrop-filter: blur(16px);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    border-radius: 6px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    display: none;
+    animation: fadeIn 0.16s ease;
+  }
+  .drawer.open { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .drawer h3 {
+    font-size: 19px;
+    font-weight: 500;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .close-x {
+    cursor: pointer;
+    opacity: 0.75;
+    font-size: 18px;
+    padding: 2px 8px;
+  }
+  .close-x:hover { opacity: 1; }
+
+  .list-item {
+    padding: 11px 12px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    margin-bottom: 8px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.14s;
+  }
+  .list-item:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .list-item small { opacity: 0.7; display: block; font-size: 12px; }
+
+  .add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .add-form label {
+    font-size: 12px;
+    opacity: 0.82;
+    margin-bottom: -4px;
+  }
+  .add-form input, .add-form select {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(0, 0, 0, 0.35);
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+  }
+  .add-form input:focus { border-color: #4db8ff; }
+
+  .cover-preview-box {
+    width: 100%;
+    height: 116px;
+    border-radius: 4px;
+    border: 1px dashed rgba(255, 255, 255, 0.35);
+    background: rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 13px;
+    opacity: 0.88;
+  }
+  .cover-preview-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Анимация запуска игры на весь экран */
+  .launch-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #020817;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.86);
+    transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.18, 0.9, 0.25, 1);
+  }
+  .launch-screen.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+  }
+  .launch-bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.25;
+    filter: blur(8px);
+    z-index: 0;
+  }
+  .launch-fg {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .launch-cover-card {
+    width: 190px;
+    height: 190px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 40px rgba(0, 175, 255, 0.65);
+    margin-bottom: 20px;
+    animation: pulseLogo 1.2s ease-in-out infinite alternate;
+  }
+  .launch-cover-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .launch-art {
+    font-size: 110px;
+    margin-bottom: 20px;
+    animation: pulseLogo 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes pulseLogo {
+    from { transform: scale(0.96); filter: drop-shadow(0 0 18px rgba(0, 160, 255, 0.5)); }
+    to { transform: scale(1.04); filter: drop-shadow(0 0 38px rgba(0, 195, 255, 0.9)); }
+  }
+  .launch-name {
+    font-size: 34px;
+    font-weight: 300;
+    letter-spacing: 1px;
+    margin-bottom: 18px;
+    text-align: center;
+    padding: 0 24px;
+  }
+  .launch-status {
+    font-size: 15px;
+    opacity: 0.75;
+    margin-bottom: 26px;
+  }
+  .stop-btn {
+    padding: 10px 26px;
+    border-radius: 4px;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .stop-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+  /* Нижняя подсказка кнопок PS4 */
+  .footer-hints {
+    position: fixed;
+    bottom: 22px;
+    left: 56px;
+    right: 56px;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    opacity: 0.78;
+  }
+  .keycap {
+    display: inline-block;
+    padding: 1px 7px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 4px;
+    margin-right: 5px;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Анимированные волны фона -->
+  <div class="waves">
+    <div class="wave"></div>
+    <div class="wave w2"></div>
+    <div class="wave w3"></div>
+  </div>
+
+  <!-- Верхняя панель -->
+  <header class="topbar">
+    <div class="top-left">
+      <div class="top-icon" title="PlayStation Store" onclick="openDrawer('store')">🛍️</div>
+      <div class="top-icon" title="Уведомления" onclick="openDrawer('notif')">
+        🔔<span class="badge">3</span>
+      </div>
+      <div class="top-icon" title="Друзья" onclick="openDrawer('friends')">👥</div>
+      <div class="top-icon" title="События" onclick="openDrawer('events')">📅</div>
+      <div class="top-icon" title="Трофеи" onclick="openDrawer('trophies')">🏆</div>
+      <div class="top-icon" title="Настройки" onclick="openDrawer('settings')">⚙️</div>
+      <div class="top-icon" title="Питание" onclick="openDrawer('power')">⏻</div>
+    </div>
+
+    <div class="top-right">
+      <div class="profile-chip" onclick="openDrawer('profile')">
+        <div class="avatar">PS</div>
+        <div>
+          <div class="plus-status">PS PLUS</div>
+          <div class="username">Player_One</div>
+        </div>
+      </div>
+      <div class="clock-box">
+        <div class="clock-time" id="clockTime">12:00</div>
+        <div class="clock-date" id="clockDate">27 дек.</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Лента игр и приложений -->
+  <main class="stage">
+    <div class="carousel" id="carousel"></div>
+  </main>
+
+  <!-- Выдвижное меню верхней панели -->
+  <aside class="drawer" id="drawer">
+    <h3>
+      <span id="drawerTitle">Меню</span>
+      <span class="close-x" onclick="closeDrawer()">✕</span>
+    </h3>
+    <div id="drawerBody"></div>
+  </aside>
+
+  <!-- Экран анимации запуска -->
+  <section class="launch-screen" id="launchScreen">
+    <img class="launch-bg-img" id="launchBgImg" src="" alt="" style="display:none;" />
+    <div class="launch-fg">
+      <div id="launchVisual"></div>
+      <div class="launch-name" id="launchName">Игра</div>
+      <div class="launch-status" id="launchStatus">Запуск приложения...</div>
+      <button class="stop-btn" onclick="stopLaunch()">Вернуться в главное меню (Esc)</button>
+    </div>
+  </section>
+
+  <!-- Подсказки внизу -->
+  <footer class="footer-hints">
+    <div>
+      <span class="keycap">← / →</span> Выбор &nbsp;&nbsp;
+      <span class="keycap">Enter</span> Запуск / Действие &nbsp;&nbsp;
+      <span class="keycap">Esc</span> Закрыть / Выход
+    </div>
+    <div id="selectedMeta">Выбрано: —</div>
+  </footer>
+
+<script>
+  const STORAGE_KEY = 'ps4_custom_games_v1';
+
+  const baseItems = [
+    {
+      id: 'store',
+      title: 'PlayStation Store',
+      short: 'PS Store',
+      art: '🛍️',
+      bg: 'linear-gradient(135deg, #003791, #0072ce)',
+      kind: 'system',
+      info: 'Официальный магазин игр, дополнений и тем PS4.'
+    },
+    {
+      id: 'gow',
+      title: 'God of War',
+      short: 'God of War',
+      art: '🪓',
+      bg: 'linear-gradient(135deg, #2b1810, #7c2d12)',
+      kind: 'game',
+      file: 'GodOfWar.pkg',
+      trophies: '37 / 37 (Платина)',
+      info: 'Кратос и Атрей отправляются в путешествие по мирам скандинавской мифологии.'
+    },
+    {
+      id: 'spiderman',
+      title: "Marvel's Spider-Man",
+      short: 'Spider-Man',
+      art: '🕷️',
+      bg: 'linear-gradient(135deg, #7f1d1d, #dc2626)',
+      kind: 'game',
+      file: 'SpiderMan_PS4.pkg',
+      trophies: '51 / 51 (Платина)',
+      info: 'Полёты на паутине над Манхэттеном и борьба с преступностью в Нью-Йорке.'
+    },
+    {
+      id: 'bloodborne',
+      title: 'Bloodborne',
+      short: 'Bloodborne',
+      art: '🩸',
+      bg: 'linear-gradient(135deg, #1e1b4b, #4c1d95)',
+      kind: 'game',
+      file: 'Bloodborne_GOTY.pkg',
+      trophies: '28 / 34',
+      info: 'Мрачный готический экшен-RPG в охваченном скверной городе Ярнам.'
+    },
+    {
+      id: 'tlou',
+      title: 'The Last of Us Remastered',
+      short: 'The Last of Us',
+      art: '🌿',
+      bg: 'linear-gradient(135deg, #14532d, #15803d)',
+      kind: 'game',
+      file: 'TLOU_Remastered.pkg',
+      trophies: '19 / 34',
+      info: 'История выживания Джоэла и Элли в постапокалиптическом мире.'
+    },
+    {
+      id: 'library',
+      title: 'Библиотека',
+      short: 'Библиотека',
+      art: '📚',
+      bg: 'linear-gradient(135deg, #0f172a, #1e3a8a)',
+      kind: 'library',
+      info: 'Все установленные игры и загрузка нового файла в меню.'
+    }
+  ];
+
+  function loadSavedGames() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveCustomGamesToStorage(allItems) {
+    const customOnly = allItems
+      .filter(it => it.isCustom)
+      .map(({ id, title, short, art, cover, bg, kind, file, trophies, info, isCustom }) => ({
+        id, title, short, art, cover, bg, kind, file, trophies, info, isCustom: true
+      }));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(customOnly));
+      return true;
+    } catch (err) {
+      alert('Не удалось сохранить в localStorage: возможно, картинка-обложка слишком тяжёлая. Выбери изображение меньшего размера.');
+      return false;
+    }
+  }
+
+  function buildItemsList() {
+    const saved = loadSavedGames();
+    const list = baseItems.map(item => ({ ...item }));
+    list.splice(list.length - 1, 0, ...saved);
+    return list;
+  }
+
+  let items = buildItemsList();
+  let selectedIdx = 1;
+  let activeDrawer = null;
+  let pendingCoverDataUrl = '';
+
+  let audioCtx;
+  function soundMove() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(540, audioCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(720, audioCtx.currentTime + 0.055);
+      g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 0.065);
+    } catch (_) {}
+  }
+
+  function soundConfirm() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(660, audioCtx.currentTime);
+      o.frequency.setValueAtTime(990, audioCtx.currentTime + 0.06);
+      g.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 0.23);
+    } catch (_) {}
+  }
+
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clockTime').textContent =
+      now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('clockDate').textContent =
+      now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function renderCarousel() {
+    const el = document.getElementById('carousel');
+    el.innerHTML = '';
+
+    if (selectedIdx >= items.length) selectedIdx = Math.max(0, items.length - 1);
+
+    items.forEach((item, idx) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'tile-wrap' + (idx === selectedIdx ? ' selected' : '');
+
+      const titleAbove = document.createElement('div');
+      titleAbove.className = 'tile-title-above';
+      titleAbove.textContent = item.title;
+
+      const tile = document.createElement('div');
+      tile.className = 'tile' + (item.cover ? ' has-cover' : '');
+      tile.style.background = item.bg;
+
+      if (item.cover) {
+        tile.innerHTML = `
+          <img class="tile-cover-img" src="${item.cover}" alt="${item.title}" />
+          <div class="tile-cover-overlay"></div>
+          <div class="tile-content">
+            <div class="tile-short">${item.short}</div>
+          </div>
+        `;
+      } else {
+        tile.innerHTML = `
+          <div class="tile-content">
+            <div class="tile-art">${item.art}</div>
+            <div class="tile-short">${item.short}</div>
+          </div>
+        `;
+      }
+
+      tile.onclick = () => {
+        if (idx === selectedIdx) {
+          launchItem(item);
+        } else {
+          selectedIdx = idx;
+          soundMove();
+          renderCarousel();
+        }
+      };
+
+      const sub = document.createElement('div');
+      sub.className = 'subactions';
+      sub.innerHTML = `
+        <button class="sub-btn primary" onclick="event.stopPropagation(); launchItem(items[${idx}])">Запуск</button>
+        <button class="sub-btn" onclick="event.stopPropagation(); showItemInfo(items[${idx}])">Обзор</button>
+        <button class="sub-btn" onclick="event.stopPropagation(); openDrawer('trophies')">Трофеи</button>
+      `;
+
+      wrap.appendChild(titleAbove);
+      wrap.appendChild(tile);
+      wrap.appendChild(sub);
+      el.appendChild(wrap);
+    });
+
+    const shift = Math.max(0, (selectedIdx - 1) * 164);
+    el.style.transform = `translateX(-${shift}px)`;
+
+    const cur = items[selectedIdx];
+    document.getElementById('selectedMeta').textContent =
+      `Выбрано: ${cur.title}${cur.file ? ' • Файл: ' + cur.file : ''}`;
+  }
+
+  function launchItem(item) {
+    soundConfirm();
+    if (item.kind === 'library') {
+      openDrawer('addFile');
+      return;
+    }
+    const screen = document.getElementById('launchScreen');
+    const visualEl = document.getElementById('launchVisual');
+    const bgImg = document.getElementById('launchBgImg');
+
+    if (item.cover) {
+      visualEl.innerHTML = `<div class="launch-cover-card"><img src="${item.cover}" alt="${item.title}" /></div>`;
+      bgImg.src = item.cover;
+      bgImg.style.display = 'block';
+    } else {
+      visualEl.innerHTML = `<div class="launch-art">${item.art}</div>`;
+      bgImg.style.display = 'none';
+    }
+
+    document.getElementById('launchName').textContent = item.title;
+    document.getElementById('launchStatus').textContent =
+      item.file ? `Загрузка пакета ${item.file}...` : 'Открытие раздела...';
+    screen.classList.add('active');
+  }
+
+  function stopLaunch() {
+    soundMove();
+    document.getElementById('launchScreen').classList.remove('active');
+  }
+
+  function removeCustomGame(id) {
+    const idx = items.findIndex(i => i.id === id);
+    if (idx === -1) return;
+    items.splice(idx, 1);
+    saveCustomGamesToStorage(items);
+    if (selectedIdx >= items.length) selectedIdx = items.length - 1;
+    closeDrawer();
+    renderCarousel();
+    soundMove();
+  }
+
+  function showItemInfo(item) {
+    soundConfirm();
+    const coverRow = item.cover
+      ? `<div class="cover-preview-box" style="margin-bottom:10px;"><img src="${item.cover}" alt="${item.title}" /></div>`
+      : '';
+    const deleteBtn = item.isCustom
+      ? `<button class="sub-btn danger" style="width:100%; margin-top:8px;" onclick="removeCustomGame('${item.id}')">Удалить игру из меню</button>`
+      : '';
+    openDrawer('custom', item.title, `
+      ${coverRow}
+      <div class="list-item"><div><strong>Тип</strong><small>${item.kind === 'game' ? 'Игра PS4' : 'Системный раздел'}</small></div></div>
+      ${item.file ? `<div class="list-item"><div><strong>Файл</strong><small>${item.file}</small></div></div>` : ''}
+      ${item.trophies ? `<div class="list-item"><div><strong>Трофеи</strong><small>${item.trophies}</small></div></div>` : ''}
+      <p style="font-size:14px; line-height:1.45; opacity:0.88; margin-top:8px;">${item.info}</p>
+      <button class="sub-btn primary" style="width:100%; margin-top:14px;" onclick="closeDrawer(); launchItem(items.find(i=>i.id==='${item.id}'))">Запустить сейчас</button>
+      ${deleteBtn}
+    `);
+  }
+
+  function handleCoverChange(event) {
+    const file = event.target.files && event.target.files[0];
+    const box = document.getElementById('coverPreviewBox');
+    if (!file) {
+      pendingCoverDataUrl = '';
+      if (box) box.innerHTML = '<span>Обложка не выбрана (будет значок)</span>';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      pendingCoverDataUrl = e.target.result;
+      if (box) {
+        box.innerHTML = `<img src="${pendingCoverDataUrl}" alt="Предпросмотр обложки" />`;
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function openDrawer(type, customTitle = '', customHtml = '') {
+    soundConfirm();
+    const drawer = document.getElementById('drawer');
+    const titleEl = document.getElementById('drawerTitle');
+    const bodyEl = document.getElementById('drawerBody');
+
+    if (activeDrawer === type && type !== 'custom') {
+      closeDrawer();
+      return;
+    }
+    activeDrawer = type;
+
+    if (type !== 'addFile') {
+      pendingCoverDataUrl = '';
+    }
+
+    if (type === 'custom') {
+      titleEl.textContent = customTitle;
+      bodyEl.innerHTML = customHtml;
+      drawer.classList.add('open');
+      return;
+    }
+
+    const contentMap = {
+      store: [
+        'PlayStation Store',
+        `
+        <div class="list-item" onclick="addDemoGame('Cyberpunk 2077', '🦾', 'Cyberpunk2077_PS4.pkg')">
+          <div><strong>Cyberpunk 2077</strong><small>Сохранить в меню и запустить</small></div><span>+</span>
+        </div>
+        <div class="list-item" onclick="addDemoGame('Red Dead Redemption 2', '🤠', 'RDR2_PS4.pkg')">
+          <div><strong>Red Dead Redemption 2</strong><small>Сохранить в меню и запустить</small></div><span>+</span>
+        </div>
+        `
+      ],
+      notif: [
+        'Уведомления',
+        `
+        <div class="list-item"><div><strong>Загрузка завершена</strong><small>Обновление системного ПО готово</small></div></div>
+        <div class="list-item"><div><strong>Трофей получен!</strong><small>God of War — «Отец и сын»</small></div><span>🏆</span></div>
+        <div class="list-item"><div><strong>Друг в сети</strong><small>Alex_K начал играть в Spider-Man</small></div></div>
+        `
+      ],
+      friends: [
+        'Друзья',
+        `
+        <div class="list-item"><div><strong>Alex_K</strong><small>В сети • Marvel's Spider-Man</small></div><span>🟢</span></div>
+        <div class="list-item"><div><strong>Max_Pro</strong><small>В сети • В главном меню</small></div><span>🟢</span></div>
+        <div class="list-item"><div><strong>Elena_V</strong><small>Не в сети • Была 2 ч. назад</small></div><span>⚪</span></div>
+        `
+      ],
+      events: [
+        'События',
+        `
+        <div class="list-item"><div><strong>Турнир выходного дня</strong><small>Начало сегодня в 18:00</small></div><span>📅</span></div>
+        <div class="list-item"><div><strong>Двойной опыт</strong><small>Активно до конца недели</small></div><span>✨</span></div>
+        `
+      ],
+      trophies: [
+        'Трофеи',
+        `
+        <div class="list-item"><div><strong>Уровень трофеев: 248</strong><small>🏆 12 &nbsp; 🥇 64 &nbsp; 🥈 192 &nbsp; 🥉 510</small></div></div>
+        <div class="list-item"><div><strong>God of War</strong><small>100% — Платиновый приз</small></div><span>🏆</span></div>
+        <div class="list-item"><div><strong>Marvel's Spider-Man</strong><small>100% — Быть лучше</small></div><span>🏆</span></div>
+        `
+      ],
+      settings: [
+        'Настройки',
+        `
+        <div class="list-item" onclick="toggleThemeWave()"><div><strong>Цвет волн фона</strong><small>Переключить оттенок подсветки</small></div><span>🎨</span></div>
+        <div class="list-item" onclick="openDrawer('addFile')"><div><strong>Загрузить файл игры</strong><small>Добавить свой файл и обложку в меню</small></div><span>📂</span></div>
+        <div class="list-item"><div><strong>Звук и экран</strong><small>1080p / 60 Гц • HDR активен</small></div><span>🖥️</span></div>
+        `
+      ],
+      power: [
+        'Питание',
+        `
+        <div class="list-item" onclick="closeDrawer(); alert('Переход в режим покоя...');"><div><strong>Режим покоя</strong><small>Сохранение состояния системы</small></div><span>🌙</span></div>
+        <div class="list-item" onclick="closeDrawer(); launchItem(items[0])"><div><strong>Перезапустить PS4</strong><small>Перезагрузка главного меню</small></div><span>🔄</span></div>
+        <div class="list-item" onclick="closeDrawer()"><div><strong>Закрыть меню</strong><small>Вернуться к экрану</small></div><span>⏻</span></div>
+        `
+      ],
+      profile: [
+        'Player_One',
+        `
+        <div class="list-item"><div><strong>Статус сети</strong><small>В сети (PlayStation Plus)</small></div><span>🟢</span></div>
+        <div class="list-item"><div><strong>Сетевой статус</strong><small>Готов к игре</small></div><span>🎮</span></div>
+        `
+      ],
+      addFile: [
+        'Добавить файл игры',
+        `
+        <form class="add-form" onsubmit="handleCustomGame(event)">
+          <label>Название игры</label>
+          <input id="gTitle" type="text" placeholder="Например, Elden Ring" required />
+          <label>Файл игры</label>
+          <input id="gFile" type="file" />
+          <label>Картинка-обложка (PNG, JPG, WEBP)</label>
+          <input id="gCover" type="file" accept="image/*" onchange="handleCoverChange(event)" />
+          <div class="cover-preview-box" id="coverPreviewBox">
+            <span>Обложка не выбрана (будет значок)</span>
+          </div>
+          <label>Запасной значок (если без обложки)</label>
+          <select id="gEmoji">
+            <option value="🎮">🎮 Геймпад</option>
+            <option value="⚔️">⚔️ Экшен / RPG</option>
+            <option value="🏎️">🏎️ Гонки</option>
+            <option value="👻">👻 Хоррор</option>
+            <option value="🚀">🚀 Космос</option>
+          </select>
+          <button type="submit" class="sub-btn primary">Добавить в меню PS4</button>
+        </form>
+        `
+      ]
+    };
+
+    const [t, html] = contentMap[type] || ['Меню', ''];
+    titleEl.textContent = t;
+    bodyEl.innerHTML = html;
+    drawer.classList.add('open');
+  }
+
+  function closeDrawer() {
+    activeDrawer = null;
+    pendingCoverDataUrl = '';
+    document.getElementById('drawer').classList.remove('open');
+  }
+
+  function addDemoGame(title, art, file) {
+    const newItem = {
+      id: 'g_' + Date.now(),
+      title,
+      short: title,
+      art,
+      bg: 'linear-gradient(135deg, #0f172a, #0284c7)',
+      kind: 'game',
+      file,
+      trophies: '0 / 40',
+      info: `Добавлено из каталога: ${title}.`,
+      isCustom: true
+    };
+    items.splice(items.length - 1, 0, newItem);
+    saveCustomGamesToStorage(items);
+    selectedIdx = items.length - 2;
+    closeDrawer();
+    renderCarousel();
+    soundConfirm();
+  }
+
+  function handleCustomGame(e) {
+    e.preventDefault();
+    const title = document.getElementById('gTitle').value.trim();
+    const fileInput = document.getElementById('gFile');
+    const art = document.getElementById('gEmoji').value;
+    const fileName = fileInput.files[0] ? fileInput.files[0].name : title.replace(/\s+/g, '_') + '.pkg';
+    const cover = pendingCoverDataUrl || '';
+
+    const newItem = {
+      id: 'custom_' + Date.now(),
+      title,
+      short: title,
+      art,
+      cover,
+      bg: 'linear-gradient(135deg, #1e293b, #2563eb)',
+      kind: 'game',
+      file: fileName,
+      trophies: '0 / 35',
+      info: `Пользовательский файл: ${fileName}.`,
+      isCustom: true
+    };
+
+    items.splice(items.length - 1, 0, newItem);
+    if (!saveCustomGamesToStorage(items)) {
+      items.splice(items.length - 2, 1);
+      return;
+    }
+    selectedIdx = items.length - 2;
+    closeDrawer();
+    renderCarousel();
+    soundConfirm();
+  }
+
+  let waveHue = 0;
+  function toggleThemeWave() {
+    waveHue = (waveHue + 55) % 360;
+    document.body.style.filter = `hue-rotate(${waveHue}deg)`;
+    soundConfirm();
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const screen = document.getElementById('launchScreen');
+      if (screen.classList.contains('active')) {
+        stopLaunch();
+        return;
+      }
+      if (activeDrawer) {
+        closeDrawer();
+        return;
+      }
+    }
+    if (activeDrawer || document.getElementById('launchScreen').classList.contains('active')) return;
+
+    if (e.key === 'ArrowRight') {
+      selectedIdx = (selectedIdx + 1) % items.length;
+      soundMove();
+      renderCarousel();
+    } else if (e.key === 'ArrowLeft') {
+      selectedIdx = (selectedIdx - 1 + items.length) % items.length;
+      soundMove();
+      renderCarousel();
+    } else if (e.key === 'Enter') {
+      launchItem(items[selectedIdx]);
+    }
+  });
+
+  renderCarousel();
+</script>
+</body>
+</html>
